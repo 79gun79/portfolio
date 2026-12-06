@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { About } from './components/About';
+import { Career } from './components/Career';
 import { Home } from './components/Home';
 import { Projects } from './components/Projects';
 import { Start } from './components/Start';
@@ -33,6 +34,7 @@ function MainPage() {
       <Navigation />
       <Home />
       <About />
+      <Career />
       <Skills />
       <Projects />
       <Footer />

@@ -107,6 +107,7 @@ export function Navigation() {
 
   const navItems = [
     { label: 'About Me', href: '#about' },
+    { label: 'Career', href: '#career' },
     { label: 'Skills', href: '#skills' },
     { label: 'Projects', href: '#projects' },
   ];

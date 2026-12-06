@@ -244,42 +244,18 @@ export function About() {
       title: '(주)아크스퀘어 | 프론트엔드 개발자',
       details: [
         <>
-          <b>MES</b> 기반 엔터프라이즈 <b>제조 도메인</b> 업무 화면 및{' '}
-          <b>모니터링 대시보드</b> 개발
+          <b>공용 디자인 시스템</b> 설계·운영과 <b>MES · MLOps</b> 등 사내 업무
+          앱 개발
         </>,
         <>
+          자세한 내용은{' '}
           <a
-            href="https://arcsquare.ai/"
-            target="_blank"
-            rel="noreferrer noopener"
+            href="#career"
             className="font-bold text-emerald-600 underline decoration-emerald-300 underline-offset-4 hover:text-emerald-700 hover:decoration-emerald-600"
           >
-            공식 홈페이지
-          </a>{' '}
-          개발 및 다양한 프로젝트 참여
-        </>,
-        <>
-          <b>그룹웨어</b>(전자결재·협업), <b>인사/근태</b> 등 업무시스템 확장
-          개발
-        </>,
-        <>
-          <b>Next.js</b> 기반 <b>SSR/SSG</b> 구조 설계 및 <b>성능 최적화</b>
-        </>,
-        <>
-          <b>Tailwind CSS</b> 기반 UI 설계 및 <b>공통 컴포넌트/디자인 시스템</b>{' '}
-          구축
-        </>,
-        <>
-          <b>데이터 시각화</b>(차트·리포트·모니터링) 및 <b>테이블/그리드</b>{' '}
-          화면 구현
-        </>,
-        <>
-          <b>백엔드 API</b> 연동 및 클라이언트 데이터 처리 (<b>React Query</b>,{' '}
-          <b>SWR</b>
-          등)
-        </>,
-        <>
-          UI 개선 및 <b>테스트/품질 관리</b> (유닛 테스트, 통합 테스트 등)
+            경력 섹션
+          </a>
+          에서 볼 수 있습니다.
         </>,
       ],
       icon: Briefcase,
