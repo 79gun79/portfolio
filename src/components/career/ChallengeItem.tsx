@@ -8,7 +8,7 @@ type ChallengeItemProps = {
 function StepLabel({ children, tone }: { children: string; tone: string }) {
   return (
     <span
-      className={`inline-flex w-16 shrink-0 justify-center rounded-md px-2 py-0.5 text-xs font-bold tracking-wide ${tone}`}
+      className={`inline-flex w-16 shrink-0 items-center justify-center rounded-md text-xs font-bold tracking-wide ${tone}`}
     >
       {children}
     </span>

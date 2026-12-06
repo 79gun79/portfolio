@@ -57,21 +57,17 @@ cp .env.example .env
 
 ```
 src/
-├── api/            # API 호출 함수 (post.ts, auth.ts)
 ├── components/     # React 컴포넌트
 │   ├── ui/         # 재사용 가능한 UI 컴포넌트
 │   ├── Footer.tsx  # 사이트 푸터
 │   ├── Home.tsx    # 홈 섹션
 │   ├── Navigation.tsx
-│   ├── Post.tsx    # 포스트 카드
-│   ├── Posts.tsx   # 포스트 목록
 │   ├── Projects.tsx
 │   ├── Skills.tsx
 │   └── Start.tsx   # 히어로 섹션
-├── data/           # 정적 데이터 (프로젝트, 포스트)
+├── data/           # 정적 데이터 (프로젝트, 경력)
 ├── hooks/          # 커스텀 React 훅 (useAuth.ts)
 ├── page/           # 페이지 컴포넌트
-│   ├── Login.tsx
 │   └── PostDetail.tsx
 ├── services/       # Firebase 서비스 래퍼
 ├── style/          # 전역 스타일

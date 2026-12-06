@@ -173,7 +173,7 @@ export function PostDetail() {
             포스트를 찾을 수 없습니다
           </h2>
           <button
-            onClick={() => navigate('/#posts')}
+            onClick={() => navigate('/')}
             className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-white hover:bg-emerald-700"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -235,7 +235,7 @@ export function PostDetail() {
               ].join(' ')}
             >
               <button
-                onClick={() => navigate('/#posts')}
+                onClick={() => navigate('/')}
                 aria-label="뒤로 가기"
                 title="뒤로 가기"
                 className={[

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, ChevronRight, LogOut } from 'lucide-react';
+import { Menu, X, ChevronDown, ChevronRight, LogOut } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 import { useAuth } from '../hooks/useAuth';
 import { loginWithGooglePopup, logout } from '../services/auth';
@@ -10,7 +10,6 @@ export function Navigation() {
   const { user } = useAuth();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isInHome, setIsInHome] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -48,28 +47,13 @@ export function Navigation() {
 
   useEffect(() => {
     const compute = () => {
-      const y = window.scrollY || 0;
-      setIsScrolled(y > 20);
-
-      // "Home" 구간: About 섹션(#about) 도달 전까지로 간주
-      const aboutEl = document.getElementById('about');
-      if (aboutEl) {
-        const aboutTop = aboutEl.getBoundingClientRect().top + y;
-        const navOffset = 120;
-        setIsInHome(y < aboutTop - navOffset);
-        return;
-      }
-
-      // Fallback: About이 아직 렌더되지 않은 경우 대략 첫 화면을 Home으로 취급
-      setIsInHome(y < (window.innerHeight || 0) * 0.9);
+      setIsScrolled((window.scrollY || 0) > 20);
     };
 
     compute();
     window.addEventListener('scroll', compute, { passive: true });
-    window.addEventListener('resize', compute);
     return () => {
       window.removeEventListener('scroll', compute);
-      window.removeEventListener('resize', compute);
     };
   }, []);
 
@@ -95,13 +79,18 @@ export function Navigation() {
         setIsProfileMenuOpen(false);
       }
     };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsProfileMenuOpen(false);
+    };
 
     if (isProfileMenuOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleEscape);
     }
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
     };
   }, [isProfileMenuOpen]);
 
@@ -157,20 +146,12 @@ export function Navigation() {
       <nav
         ref={navRef}
         className={twMerge(
-          'fixed top-0 right-0 left-0 z-50 backdrop-blur-xl transition-all duration-300',
-          isInHome
-            ? [
-                'bg-[linear-gradient(180deg,rgba(255,255,255,0.78),rgba(245,248,245,0.62))]',
-                'shadow-[0_10px_30px_rgba(2,6,23,0.12)]',
-                'ring-1 ring-black/5',
-              ].join(' ')
-            : isScrolled
-              ? 'border-b border-slate-200/70 bg-white/92 shadow-sm'
-              : 'border-b border-white/25 bg-white/80 shadow-sm shadow-black/10',
+          'fixed top-0 right-0 left-0 z-50 bg-green-800 text-white transition-shadow duration-300',
+          isScrolled && 'shadow-lg shadow-green-950/20',
         )}
       >
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex h-16 items-center justify-between sm:h-20 lg:h-18">
+        <div className="mx-auto max-w-7xl px-4 md:px-6 lg:px-8">
+          <div className="grid h-14 grid-cols-[1fr_auto] items-center gap-2 lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
             {/* Logo */}
             <a
               href="#"
@@ -179,71 +160,64 @@ export function Navigation() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 setIsMobileMenuOpen(false);
               }}
-              aria-label="Home"
-              className="group flex items-center text-slate-900 transition-colors"
+              aria-label="맨 위로 이동"
+              className="flex min-w-0 items-center gap-2 text-white"
             >
               <img
-                src="/icon/logo_none.png"
-                alt="Logo"
-                className="h-6 w-auto object-contain sm:h-12"
+                src="/icon/logo_white_none.png"
+                alt="상단 배치 로고"
+                className="h-6 w-auto shrink-0 object-contain"
               />
+              <span className="truncate text-sm font-semibold tracking-wide sm:text-base">
+                Portfolio
+              </span>
             </a>
 
             {/* Desktop Navigation */}
-            <div className="hidden items-center gap-1 lg:flex xl:gap-2">
+            <div className="hidden items-center gap-1 lg:flex">
               {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item.href)}
-                  className={twMerge(
-                    'rounded-lg px-4 py-2 text-base font-medium transition-all',
-                    'focus-visible:ring-2 focus-visible:outline-none',
-                    'active:scale-[0.98]',
-                    isInHome
-                      ? [
-                          'text-slate-800!',
-                          'hover:bg-white/55 hover:text-slate-900!',
-                          'active:bg-emerald-50/70',
-                          'focus-visible:ring-emerald-200/60',
-                        ].join(' ')
-                      : [
-                          'text-slate-700!',
-                          'hover:bg-emerald-50/80 hover:text-emerald-700!',
-                          'active:bg-emerald-100/80',
-                          'focus-visible:ring-emerald-200',
-                        ].join(' '),
-                  )}
+                  className="rounded-md px-3 py-2 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none active:scale-[0.98]"
                 >
                   {item.label}
                 </a>
               ))}
+            </div>
+
+            <div className="flex items-center justify-end gap-2">
               {!user ? (
                 <button
                   onClick={handleLoginPopup}
                   disabled={isLoggingIn}
                   type="button"
-                  className={twMerge(
-                    'ml-4 cursor-pointer rounded-lg px-6 py-2.5 font-semibold transition-all',
-                    isScrolled
-                      ? 'bg-slate-900 text-white shadow-lg shadow-slate-900/15 hover:bg-slate-800'
-                      : 'border border-slate-200 bg-white/80 text-slate-900 hover:bg-slate-50',
-                  )}
+                  className="hidden cursor-pointer rounded-md px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none disabled:opacity-60 lg:block"
                 >
                   로그인
                 </button>
               ) : (
-                <div className="relative ml-4" ref={profileMenuRef}>
+                <div className="relative hidden lg:block" ref={profileMenuRef}>
                   <button
                     onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                    className="flex items-center gap-2 rounded-full transition-all hover:ring-2 hover:ring-emerald-400/60 hover:ring-offset-2"
-                    aria-label="프로필 메뉴"
+                    className="flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                    aria-label={`${user.displayName ?? '사용자'} 계정 메뉴`}
+                    aria-expanded={isProfileMenuOpen}
+                    aria-haspopup="menu"
                   >
                     <img
                       src={user.photoURL ? user.photoURL : DEFAULT_PROFILE_SRC}
                       alt="프로필"
-                      className="h-10 w-10 rounded-full object-cover"
+                      className="h-8 w-8 rounded-full object-cover"
                       onError={handleProfileImgError}
+                    />
+                    <span className="max-w-28 truncate">
+                      {user.displayName}
+                    </span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0"
                     />
                   </button>
 
@@ -254,61 +228,53 @@ export function Navigation() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -10, scale: 0.95 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute top-full right-0 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+                        role="menu"
+                        aria-label="계정 메뉴"
+                        className="absolute top-full right-0 z-50 mt-1 w-52 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-slate-200 bg-white p-1 text-slate-900 shadow-lg"
                       >
-                        <div className="border-b border-slate-100 p-4">
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={
-                                user.photoURL
-                                  ? user.photoURL
-                                  : DEFAULT_PROFILE_SRC
-                              }
-                              alt="프로필"
-                              className="h-12 w-12 rounded-full object-cover"
-                              onError={handleProfileImgError}
-                            />
-                            <div className="flex-1 overflow-hidden">
-                              <p className="truncate font-semibold text-slate-900">
-                                {user.displayName}
-                              </p>
-                              <p className="truncate text-sm text-slate-500">
-                                {user.email}
-                              </p>
-                            </div>
-                          </div>
+                        <div className="flex min-w-0 flex-col gap-0.5 px-3 py-2">
+                          <span className="truncate text-sm font-medium text-slate-900">
+                            {user.displayName}
+                          </span>
+                          {user.email && (
+                            <span className="truncate text-xs text-slate-500">
+                              {user.email}
+                            </span>
+                          )}
                         </div>
 
-                        <div className="p-2">
-                          <button
-                            onClick={handleLogout}
-                            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left transition-colors hover:bg-red-50"
-                          >
-                            <LogOut className="h-5 w-5 text-red-600" />
-                            <span className="font-medium text-slate-900">
-                              로그아웃
-                            </span>
-                          </button>
-                        </div>
+                        <div className="-mx-1 my-1 h-px bg-slate-200" />
+                        <button
+                          onClick={handleLogout}
+                          role="menuitem"
+                          className="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2.5 text-left text-sm text-red-600 transition-colors hover:bg-red-50 focus-visible:bg-red-50 focus-visible:outline-none"
+                        >
+                          <LogOut
+                            aria-hidden="true"
+                            className="h-4 w-4 shrink-0"
+                          />
+                          로그아웃
+                        </button>
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
               )}
-            </div>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white/80 text-slate-900 shadow-sm transition-all hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:outline-none lg:hidden"
-              aria-label="Menu"
-            >
-              {isMobileMenuOpen ? (
-                <X className="h-6 w-6" />
-              ) : (
-                <Menu className="h-6 w-6" />
-              )}
-            </button>
+              {/* Mobile Menu Button */}
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none lg:hidden"
+                aria-label={isMobileMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
+                aria-expanded={isMobileMenuOpen}
+              >
+                {isMobileMenuOpen ? (
+                  <X className="h-6 w-6" />
+                ) : (
+                  <Menu className="h-6 w-6" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </nav>
@@ -333,101 +299,82 @@ export function Navigation() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'tween', duration: 0.25, ease: 'easeOut' }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-full bg-white shadow-2xl sm:w-80 lg:hidden"
+              className="fixed top-0 right-0 bottom-0 z-50 flex w-72 max-w-[calc(100vw-2rem)] flex-col bg-white shadow-2xl lg:hidden"
             >
               {/* Menu Header */}
-              <div className="flex items-center justify-between border-b border-slate-100 p-4 sm:p-6">
-                <span className="pl-2 text-xl font-semibold text-slate-900">
+              <div className="flex h-14 shrink-0 items-center justify-between bg-green-800 px-4 text-white">
+                <span className="truncate text-sm font-semibold tracking-wide">
                   Gun's Portfolio
                 </span>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-slate-100"
-                  aria-label="Close menu"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                  aria-label="메뉴 닫기"
                 >
-                  <X className="h-6 w-6 text-slate-900" />
+                  <X className="h-5 w-5" />
                 </button>
               </div>
 
               {/* Menu Content */}
-              <div className="h-[calc(100%-80px)] overflow-y-auto">
-                <nav className="space-y-1 p-4 sm:p-6">
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <nav className="space-y-0.5 px-3 py-3" aria-label="섹션 메뉴">
                   {navItems.map((item) => (
                     <a
                       key={item.href}
                       href={item.href}
                       onClick={(e) => handleNavClick(e, item.href)}
-                      className="group flex items-center justify-between rounded-xl px-4 py-4 transition-colors hover:bg-slate-50 active:scale-[0.98]"
+                      className="group flex min-h-11 items-center justify-between rounded-lg px-3 py-2.5 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:outline-none active:scale-[0.98]"
                     >
-                      <span className="text-lg font-medium text-slate-900 transition-colors group-hover:text-emerald-700">
+                      <span className="text-sm font-medium text-slate-900 transition-colors group-hover:text-green-800">
                         {item.label}
                       </span>
-                      <ChevronRight className="h-5 w-5 text-slate-400 transition-all group-hover:translate-x-0.5 group-hover:text-emerald-700" />
+                      <ChevronRight className="h-4 w-4 text-slate-400 transition-all group-hover:translate-x-0.5 group-hover:text-green-800" />
                     </a>
                   ))}
                 </nav>
 
-                {/* CTA Section */}
-                <div className="space-y-3 p-4 sm:p-6">
+                <div className="border-t border-slate-200 px-3 py-3">
                   {!user ? (
                     <button
                       onClick={handleLoginPopup}
                       disabled={isLoggingIn}
                       type="button"
-                      className={twMerge(
-                        'block w-full cursor-pointer rounded-xl px-6 py-4 text-center font-semibold shadow-lg transition-colors active:scale-[0.98]',
-                        'bg-slate-900 text-white shadow-slate-900/15 hover:bg-slate-800',
-                      )}
+                      className="flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg bg-green-800 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60"
                     >
                       로그인
                     </button>
                   ) : (
-                    <div className="space-y-3">
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={
-                              user.photoURL
-                                ? user.photoURL
-                                : DEFAULT_PROFILE_SRC
-                            }
-                            alt="프로필"
-                            className="h-12 w-12 rounded-full object-cover"
-                            onError={handleProfileImgError}
-                          />
-                          <div className="flex-1 overflow-hidden">
-                            <p className="truncate font-semibold text-slate-900">
-                              {user.displayName}
-                            </p>
-                            <p className="truncate text-sm text-slate-500">
-                              {user.email}
-                            </p>
-                          </div>
+                    <div>
+                      <div className="flex min-w-0 items-center gap-2.5 px-3 py-2">
+                        <img
+                          src={user.photoURL || DEFAULT_PROFILE_SRC}
+                          alt=""
+                          className="h-9 w-9 shrink-0 rounded-full object-cover"
+                          onError={handleProfileImgError}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-slate-900">
+                            {user.displayName}
+                          </p>
+                          <p className="truncate text-xs text-slate-500">
+                            {user.email}
+                          </p>
                         </div>
                       </div>
                       <button
                         onClick={handleLogout}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-4 font-semibold! text-white shadow-lg shadow-red-600/25 transition-colors hover:bg-red-700 active:scale-[0.98]"
+                        className="mt-1 flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 focus-visible:bg-red-50 focus-visible:outline-none"
                       >
-                        <LogOut className="h-5 w-5" />
+                        <LogOut className="h-4 w-4" />
                         로그아웃
                       </button>
                     </div>
                   )}
                 </div>
-
-                {/* Footer Info */}
-                <div className="border-t border-slate-100 p-4 text-center sm:p-6">
-                  <img
-                    src="/icon/logo_none.png"
-                    alt="Logo"
-                    className="mx-auto h-12 w-auto object-contain opacity-90"
-                  />
-                  <p className="mt-4 text-xs text-slate-400">
-                    © 2026 Jaegeon Lee. All rights reserved.
-                  </p>
-                </div>
               </div>
+              <p className="shrink-0 border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+                © 2026 Jaegeon Lee
+              </p>
             </motion.div>
           </>
         )}
